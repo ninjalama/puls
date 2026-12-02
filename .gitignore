@@ -1,0 +1,16 @@
+# OS-relatert støy
+.DS_Store
+Thumbs.db
+
+# Editorer
+.idea/
+*.swp
+*.swo
+*~
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Lokale miljøfiler
+.env
+.env.*
