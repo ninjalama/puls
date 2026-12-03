@@ -1,6 +1,10 @@
+using Puls.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+
+builder.AddSqlServerDbContext<PulsDbContext>("pulsdb");
 
 builder.Services.AddOpenApi();
 
