@@ -5,4 +5,8 @@
     <Project Path="src/Puls.Data/Puls.Data.csproj" />
     <Project Path="src/Puls.ServiceDefaults/Puls.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Puls.Data.Tests/Puls.Data.Tests.csproj" />
+    <Project Path="tests/Puls.IntegrationTests/Puls.IntegrationTests.csproj" />
+  </Folder>
 </Solution>
