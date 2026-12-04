@@ -18,5 +18,12 @@ namespace Puls.Api.Controllers
             // TODO: Bytt ut med "CreatedAtAction" + legg til GetPatientById
             return Created($"/api/patients/{response.Id}", response);
         }
+
+        [HttpGet]
+        public async Task<ActionResult<List<PatientResponse>>> GetAll()
+        {
+            var response = await pulsService.GetAllPatientsAsync();
+            return Ok(response);
+        }
     }
 }

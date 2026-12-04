@@ -9,6 +9,7 @@ namespace Puls.Api.Services;
 public interface IPulsService
 {
     Task<PatientResponse> CreatePatientAsync(CreatePatientRequest request);
+    Task<List<PatientResponse>> GetAllPatientsAsync();
 }
 
 public class PulsService(PulsDbContext db) : IPulsService
@@ -33,6 +34,7 @@ public class PulsService(PulsDbContext db) : IPulsService
             newPatient.Id,
             newPatient.Name,
             newPatient.DateOfBirth,
+            newPatient.GetAge(DateOnly.FromDateTime(DateTime.Now)),
             newPatient.Conditions.Select(
                 c => new ConditionResponse(
                     c.Id,
@@ -40,5 +42,19 @@ public class PulsService(PulsDbContext db) : IPulsService
                 )
             ).ToList()
         );
+    }
+
+    public async Task<List<PatientResponse>> GetAllPatientsAsync()
+    {
+        return await db.Patients
+            .Select(p => new PatientResponse(
+                p.Id,
+                p.Name,
+                p.DateOfBirth,
+                p.GetAge(DateOnly.FromDateTime(DateTime.Now)),
+                p.Conditions
+                    .Select(c => new ConditionResponse(c.Id, c.Name))
+                    .ToList()))
+            .ToListAsync();
     }
 }
