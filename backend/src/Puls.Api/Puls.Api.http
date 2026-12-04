@@ -4,3 +4,13 @@ GET {{HostAddress}}/health/
 Accept: application/json
 
 ###
+
+### Opprett pasient
+POST {{HostAddress}}/api/patients
+Content-Type: application/json
+
+{
+    "name": "Test Testersen",
+    "dateOfBirth": "1990-12-23",
+    "conditionIds": []
+}

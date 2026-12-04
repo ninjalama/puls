@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Puls.AppHost\Puls.AppHost.csproj" />
+    <ProjectReference Include="..\..\src\Puls.Api\Puls.Api.csproj" />
   </ItemGroup>
 
 </Project>
