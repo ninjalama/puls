@@ -10,3 +10,9 @@ export interface Patient {
     age: number,
     conditions: Condition[];
 }
+
+export interface CreatePatientRequest {
+    name: string,
+    dateOfBirth: string,
+    conditionIds: string[]
+}

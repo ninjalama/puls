@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { Observable } from "rxjs";
-import { Patient } from "../models/patient";
+import { Condition, CreatePatientRequest, Patient } from "../models/patient";
 
 @Injectable({ providedIn:'root'})
 export class PulsService {
@@ -9,5 +9,18 @@ export class PulsService {
 
     getAllPatients(): Observable<Patient[]> {
         return this.http.get<Patient[]>('/api/patients');
+    }
+
+    createPatient(name: string, dateOfBirth: string, conditionIds: string[]) : Observable<Patient> {
+        const createPatientRequest: CreatePatientRequest = {
+            name: name,
+            dateOfBirth: dateOfBirth,
+            conditionIds: conditionIds
+        }
+        return this.http.post<Patient>('/api/patients', createPatientRequest);
+    }
+
+    getAllConditions(): Observable<Condition[]> {
+        return this.http.get<Condition[]>('/api/conditions');
     }
 }

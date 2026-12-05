@@ -23,6 +23,7 @@ describe('Patientlist', () => {
                 ]
               }
             ]),
+            getAllConditions: () => of([]),
           }
         }
       ]

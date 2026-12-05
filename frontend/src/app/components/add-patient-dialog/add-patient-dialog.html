@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Legg til pasient</h2>
+
+<form [formGroup]="patientForm" (ngSubmit)="onSubmit()">
+    <mat-dialog-content class="dialog-grid">
+        <div class="left-column">
+            <mat-form-field appearance="outline">
+                <mat-label>Navn</mat-label>
+                <input matInput formControlName="name" placeholder="Ola Nordmann">
+                @if (patientForm.get('name')?.hasError('required')) {
+                <mat-error>Navn er påkrevd</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Fødselsdag</mat-label>
+                <input matInput [matDatepicker]="picker" [max]="maxBirthDate" formControlName="dateOfBirth">
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+                @if (patientForm.get('dateOfBirth')?.hasError('required')) {
+                <mat-error>Fødselsdag er påkrevd</mat-error>
+                }
+            </mat-form-field>
+        </div>
+        <div class="right-column">
+            <mat-form-field appearance="outline" class="conditions-field">
+                <mat-label>Conditions</mat-label>
+
+                <mat-chip-grid #chipGrid aria-label="Tilstander">
+                    @for (condition of selectedConditions(); track condition.id) {
+                    <mat-chip-row (removed)="removeCondition(condition)">
+                        {{ condition.name }}
+                        <button matChipRemove [attr.aria-label]="'Remove ' + condition.name">
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    </mat-chip-row>
+                    }
+
+                    <input #conditionInput placeholder="Søk og legg til tilstander..." [matChipInputFor]="chipGrid"
+                        [matAutocomplete]="auto" (input)="currentConditionSearch.set(conditionInput.value)" />
+                </mat-chip-grid>
+                <mat-autocomplete #auto (optionSelected)="selectCondition($event, conditionInput)">
+                    @for (condition of filteredConditions(); track condition.id) {
+                    <mat-option [value]="condition">{{ condition.name }}</mat-option>
+                    }
+                </mat-autocomplete>
+            </mat-form-field>
+        </div>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+        <button mat-button mat-dialog-close type="button">Avbryt</button>
+        <button mat-flat-button type="submit">Lagre</button>
+    </mat-dialog-actions>
+
+</form>
