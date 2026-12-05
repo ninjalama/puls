@@ -1,1 +1,18 @@
 <h1>Pasientoversikt</h1>
+
+<table>
+    <tr>
+        <th>Id</th>
+        <th>Navn</th>
+        <th>Alder</th>
+        <th>Tilstander</th>
+    </tr>
+    @for (patient of patients(); track patient.id) {
+        <tr>
+            <td>{{ patient.id }}</td>
+            <td>{{ patient.name }}</td>
+            <td>{{ patient.age }}</td>
+            <td>{{ conditionNames(patient) || 'Ingen tilstander' }}</td>
+        </tr>
+    }
+</table>
