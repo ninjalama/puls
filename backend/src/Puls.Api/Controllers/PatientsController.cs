@@ -20,7 +20,7 @@ namespace Puls.Api.Controllers
             }
             else
             {
-                return Ok(Response);
+                return Ok(response);
             }
         }
 
