@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Puls.Api/Puls.Api.csproj" />
     <Project Path="src/Puls.AppHost/Puls.AppHost.csproj" />
+    <Project Path="src/Puls.Bff/Puls.Bff.csproj" />
     <Project Path="src/Puls.Data/Puls.Data.csproj" />
     <Project Path="src/Puls.ServiceDefaults/Puls.ServiceDefaults.csproj" />
   </Folder>
