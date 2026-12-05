@@ -38,13 +38,34 @@ public class PatientTests
     }
 
     [Fact]
-    public async Task GetPatientById_PatientDoesNotExist_ReturnsNotFound()
+    public async Task DeletePatientById_PatientExists_ReturnsNoContent()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
         using var httpClient = app.CreateHttpClient("api");
 
         // Hent første kjente pasient fra seed-data
+        var patientId = PulsSeedData.Patients.First().Id;
+
+        // Verifiser at pasienten eksisterer
+        using var patientResponseBeforeDelete = await httpClient.GetAsync($"/api/patients/{patientId}", cancellationToken);
+        Assert.Equal(HttpStatusCode.OK, patientResponseBeforeDelete.StatusCode);
+
+        using var deleteResponse = await httpClient.DeleteAsync($"/api/patients/{patientId}", cancellationToken);
+        Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+
+        // Verifiser at pasienten ikke lenger eksisterer
+        using var patientResponseAfterDelete = await httpClient.GetAsync($"/api/patients/{patientId}", cancellationToken);
+        Assert.Equal(HttpStatusCode.NotFound, patientResponseAfterDelete.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetPatientById_PatientDoesNotExist_ReturnsNotFound()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
         var unknownPatientId = "26135b75-919b-47e5-a9e7-1b0e84769ca8";
 
         using var response = await httpClient.GetAsync($"/api/patients/{unknownPatientId}", cancellationToken);

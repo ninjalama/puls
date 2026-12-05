@@ -10,6 +10,7 @@ public interface IPulsService
 {
     Task<PatientResponse> CreatePatientAsync(CreatePatientRequest request);
     Task<PatientResponse?> GetPatientByIdAsync(Guid patientId);
+    Task<bool> DeletePatientByIdAsync(Guid patientId);
     Task<List<PatientResponse>> GetAllPatientsAsync();
     Task<bool> AddConditionToPatientAsync(Guid patientId, Guid conditionId);
     Task<bool> RemoveConditionFromPatientAsync(Guid patientId, Guid conditionId);
@@ -31,6 +32,15 @@ public class PulsService(PulsDbContext db) : IPulsService
                                 p.Conditions.Select(c => new ConditionResponse(c.Id, c.Name)).ToList()
                             )).FirstOrDefaultAsync();
 
+    }
+
+    public async Task<bool> DeletePatientByIdAsync(Guid patientId)
+    {
+        int deletedRows = await db.Patients
+                            .Where(p => p.Id == patientId)
+                            .ExecuteDeleteAsync();
+
+        return deletedRows > 0;
     }
 
     public async Task<PatientResponse> CreatePatientAsync(CreatePatientRequest request)

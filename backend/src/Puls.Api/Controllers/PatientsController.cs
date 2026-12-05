@@ -74,5 +74,20 @@ namespace Puls.Api.Controllers
                 return NotFound();
             }
         }
+
+        [HttpDelete("{patientId:guid}")]
+        public async Task<IActionResult> DeletePatientById(Guid patientId)
+        {
+            var patientDeleted = await pulsService.DeletePatientByIdAsync(patientId);
+
+            if (patientDeleted)
+            {
+                return NoContent();
+            }
+            else
+            {
+                return NotFound();
+            }
+        }
     }
 }
