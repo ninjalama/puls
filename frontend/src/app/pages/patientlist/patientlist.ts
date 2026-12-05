@@ -45,4 +45,22 @@ export class Patientlist {
       }
     })
   }
+
+  protected openEditConditionDialog(patient: Patient): void {
+    const dialogRef = this.dialog.open(AddPatientDialog, {
+      data: { conditions: this.conditions(), patient },
+      width: '800px',
+      maxWidth: '95vw'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.pulsService.updatePatientConditions(
+          patient.id,
+          result.conditions.map((c: Condition) => c.id),
+        ).subscribe(updated => this.patients.update(list =>
+          list.map(p => p.id === updated.id ? updated : p)));
+      }
+    });
+  }
 }

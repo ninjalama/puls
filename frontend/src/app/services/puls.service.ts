@@ -23,4 +23,8 @@ export class PulsService {
     getAllConditions(): Observable<Condition[]> {
         return this.http.get<Condition[]>('/api/conditions');
     }
+
+    updatePatientConditions(patientId: string, conditionIds: string[]): Observable<Patient> {
+        return this.http.put<Patient>(`/api/patients/${patientId}/conditions`, { conditionIds });
+    }
 }

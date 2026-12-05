@@ -6,6 +6,7 @@
         <th>Navn</th>
         <th>Alder</th>
         <th>Tilstander</th>
+        <th></th>
     </tr>
     @for (patient of patients(); track patient.id) {
         <tr>
@@ -13,6 +14,9 @@
             <td>{{ patient.name }}</td>
             <td>{{ patient.age }}</td>
             <td>{{ conditionNames(patient) || 'Ingen tilstander' }}</td>
+            <td>
+                <button mat-button (click)="openEditConditionDialog(patient)">Endre</button>
+            </td>
         </tr>
     }
 </table>

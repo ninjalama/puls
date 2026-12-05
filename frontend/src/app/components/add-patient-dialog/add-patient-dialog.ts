@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Condition } from '../../models/patient';
+import { Condition, Patient } from '../../models/patient';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -32,14 +32,16 @@ import { MatButtonModule } from '@angular/material/button';
 export class AddPatientDialog {
   private fb = inject(FormBuilder);
 
-  private readonly data = inject<{ conditions: Condition[] }>(MAT_DIALOG_DATA);
+  private readonly data = inject<{ conditions: Condition[]; patient?: Patient }>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<AddPatientDialog>);
+
+  readonly isEdit = !!this.data.patient;
 
   allConditions = signal(this.data.conditions);
   maxBirthDate = new Date();
 
   currentConditionSearch = signal('');
-  selectedConditions = signal<Condition[]>([]);
+  selectedConditions = signal<Condition[]>(this.data.patient?.conditions ?? []);
 
   filteredConditions = computed(() => {
     const search = this.currentConditionSearch().toLowerCase();
@@ -49,10 +51,19 @@ export class AddPatientDialog {
   });
 
   patientForm = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    dateOfBirth: [null as Date | null, Validators.required],
-    conditions: [[] as Condition[]]
-  })
+    name: [
+      { value: this.data.patient?.name ?? '', disabled: this.isEdit },
+      [Validators.required, Validators.minLength(2)],
+    ],
+    dateOfBirth: [
+      {
+        value: this.data.patient ? new Date(this.data.patient.dateOfBirth) : null as Date | null,
+        disabled: this.isEdit
+      },
+      Validators.required,
+    ],
+    conditions: [this.selectedConditions()]
+  });
 
   selectCondition(event: MatAutocompleteSelectedEvent, inputElement: HTMLInputElement): void {
     const selectedCondition: Condition = event.option.value;
