@@ -8,6 +8,7 @@ namespace Puls.Api.Services;
 
 public interface IPulsService
 {
+    Task<List<ConditionResponse>> GetAllConditionsAsync();
     Task<PatientResponse> CreatePatientAsync(CreatePatientRequest request);
     Task<PatientResponse?> GetPatientByIdAsync(Guid patientId);
     Task<bool> DeletePatientByIdAsync(Guid patientId);
@@ -18,6 +19,11 @@ public interface IPulsService
 
 public class PulsService(PulsDbContext db) : IPulsService
 {
+    public async Task<List<ConditionResponse>> GetAllConditionsAsync()
+    {
+        return await db.Conditions.Select(c => new ConditionResponse(c.Id, c.Name)).ToListAsync();
+    }
+
     public async Task<PatientResponse?> GetPatientByIdAsync(Guid patientId)
     {
         return await db.Patients
