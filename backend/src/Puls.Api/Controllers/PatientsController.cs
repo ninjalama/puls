@@ -25,5 +25,54 @@ namespace Puls.Api.Controllers
             var response = await pulsService.GetAllPatientsAsync();
             return Ok(response);
         }
+
+        [HttpGet("{patientId:guid}")]
+        public async Task<ActionResult<PatientResponse>> GetById(Guid patientId)
+        {
+            var patientResponse = await pulsService.GetPatientByIdAsync(patientId);
+            if (patientResponse is null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                return Ok(patientResponse);
+            }
+        }
+
+        [HttpPut("{patientId:guid}/conditions/{conditionId:guid}")]
+        public async Task<IActionResult> AddCondition(Guid patientId, Guid conditionId)
+        {
+            // Attempt to insert the condition (if it exists -> return 204)
+            var conditionAdded = await pulsService.AddConditionToPatientAsync(
+                patientId, conditionId
+            );
+
+            if (conditionAdded)
+            {
+                return NoContent();
+            }
+            else
+            {
+                return NotFound();
+            }
+        }
+
+        [HttpDelete("{patientId:guid}/conditions/{conditionId:guid}")]
+        public async Task<IActionResult> DeleteCondition(Guid patientId, Guid conditionId)
+        {
+            var conditionRemoved = await pulsService.RemoveConditionFromPatientAsync(
+                patientId, conditionId
+            );
+
+            if (conditionRemoved)
+            {
+                return NoContent();
+            }
+            else
+            {
+                return NotFound();
+            }
+        }
     }
 }

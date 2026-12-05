@@ -9,11 +9,30 @@ namespace Puls.Api.Services;
 public interface IPulsService
 {
     Task<PatientResponse> CreatePatientAsync(CreatePatientRequest request);
+    Task<PatientResponse?> GetPatientByIdAsync(Guid patientId);
     Task<List<PatientResponse>> GetAllPatientsAsync();
+    Task<bool> AddConditionToPatientAsync(Guid patientId, Guid conditionId);
+    Task<bool> RemoveConditionFromPatientAsync(Guid patientId, Guid conditionId);
 }
 
 public class PulsService(PulsDbContext db) : IPulsService
 {
+    public async Task<PatientResponse?> GetPatientByIdAsync(Guid patientId)
+    {
+        return await db.Patients
+                        .Where(p => p.Id == patientId)
+                        .Include(p => p.Conditions)
+                        .Select(
+                            p => new PatientResponse(
+                                p.Id,
+                                p.Name,
+                                p.DateOfBirth,
+                                p.GetAge(DateOnly.FromDateTime(DateTime.Now)),
+                                p.Conditions.Select(c => new ConditionResponse(c.Id, c.Name)).ToList()
+                            )).FirstOrDefaultAsync();
+
+    }
+
     public async Task<PatientResponse> CreatePatientAsync(CreatePatientRequest request)
     {
         var conditions = await db.Conditions
@@ -56,5 +75,58 @@ public class PulsService(PulsDbContext db) : IPulsService
                     .Select(c => new ConditionResponse(c.Id, c.Name))
                     .ToList()))
             .ToListAsync();
+    }
+
+    public async Task<bool> AddConditionToPatientAsync(Guid patientId, Guid conditionId)
+    {
+        var patient = await db.Patients
+                            .Include(p => p.Conditions)
+                            .FirstOrDefaultAsync(p => p.Id == patientId);
+
+        if (patient is null)
+        {
+            return false;
+        }
+
+        if (patient.Conditions.Any(c => c.Id == conditionId))
+        {
+            return true;
+        }
+
+        var condition = await db.Conditions.FindAsync(conditionId);
+
+        if (condition is null)
+        {
+            return false;
+        }
+
+        patient.Conditions.Add(condition);
+        await db.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<bool> RemoveConditionFromPatientAsync(Guid patientId, Guid conditionId)
+    {
+        var patient = await db.Patients
+                            .Include(p => p.Conditions)
+                            .FirstOrDefaultAsync(p => p.Id == patientId);
+
+        if (patient is null)
+        {
+            return false;
+        }
+
+        var condition = patient.Conditions.FirstOrDefault(c => c.Id == conditionId);
+
+        if (condition is null)
+        {
+            return true;
+        }
+
+        patient.Conditions.Remove(condition);
+        await db.SaveChangesAsync();
+
+        return true;
     }
 }

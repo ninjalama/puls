@@ -1,9 +1,15 @@
+using Microsoft.Extensions.Configuration;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var sql = builder
-    .AddSqlServer("sql")
-    .WithDataVolume()
-    .WithLifetime(ContainerLifetime.Persistent);
+    .AddSqlServer("sql");
+
+// La testene kjøre med "fersk" DB
+if (!builder.Configuration.GetValue<bool>("Testing"))
+{
+    sql.WithDataVolume().WithLifetime(ContainerLifetime.Persistent);
+}
 
 var pulsDb = sql.AddDatabase("pulsdb");
 

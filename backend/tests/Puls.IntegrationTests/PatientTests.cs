@@ -1,5 +1,7 @@
 using System.Net.Http.Json;
 
+using Aspire.Hosting;
+
 using Puls.Api.Contracts;
 using Puls.Data.Seeding;
 
@@ -10,15 +12,51 @@ public class PatientTests
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(60);
 
     [Fact]
+    public async Task GetPatientById_PatientExists_ReturnsPatientWithConditions()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
+        // Hent første kjente pasient fra seed-data
+        var expectedPatient = PulsSeedData.Patients.First();
+
+        using var response = await httpClient.GetAsync($"/api/patients/{expectedPatient.Id}", cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var patientResponse = await response.Content.ReadFromJsonAsync<PatientResponse>(cancellationToken);
+
+        Assert.NotNull(patientResponse);
+        Assert.Equal(expectedPatient.Id, patientResponse.Id);
+        Assert.Equal(expectedPatient.Name, patientResponse.Name);
+        Assert.Equal(expectedPatient.DateOfBirth, patientResponse.DateOfBirth);
+        Assert.Equal(
+            expectedPatient.Conditions.Select(c => (c.Id, c.Name)),
+            patientResponse.Conditions.Select(c => (c.Id, c.Name))
+        );
+    }
+
+    [Fact]
+    public async Task GetPatientById_PatientDoesNotExist_ReturnsNotFound()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
+        // Hent første kjente pasient fra seed-data
+        var unknownPatientId = "26135b75-919b-47e5-a9e7-1b0e84769ca8";
+
+        using var response = await httpClient.GetAsync($"/api/patients/{unknownPatientId}", cancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task CreatePatient_ValidRequest_ReturnsCreated()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Puls_AppHost>(cancellationToken);
-        await using var app = await appHost.BuildAsync(cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
-        await app.StartAsync(cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
-
-        await app.ResourceNotifications.WaitForResourceHealthyAsync("api", cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
-
+        await using var app = await StartAppAsync(cancellationToken);
         using var httpClient = app.CreateHttpClient("api");
 
         var today = DateOnly.FromDateTime(DateTime.Now);
@@ -41,14 +79,8 @@ public class PatientTests
     [Fact]
     public async Task GetAllPatients_ValidRequest_ReturnsOkWithPatients()
     {
-        // TODO: Mye duplisert kode mellom testene? Fiks senere.
         var cancellationToken = TestContext.Current.CancellationToken;
-        var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Puls_AppHost>(cancellationToken);
-        await using var app = await appHost.BuildAsync(cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
-        await app.StartAsync(cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
-
-        await app.ResourceNotifications.WaitForResourceHealthyAsync("api", cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
-
+        await using var app = await StartAppAsync(cancellationToken);
         using var httpClient = app.CreateHttpClient("api");
 
         using var response = await httpClient.GetAsync("/api/patients", cancellationToken);
@@ -64,5 +96,98 @@ public class PatientTests
         {
             Assert.Contains(patients, p => p.Id == seededPatient.Id && p.Name == seededPatient.Name);
         }
+    }
+
+    [Fact]
+    public async Task AddConditionToPatient_PatientDoesNotHaveTheCondition_ReturnsNoContent()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
+        // Velger ut første seed-pasient og forsøker å legge til siste tilstand
+        var patient = PulsSeedData.Patients.First();
+        var condition = PulsSeedData.Conditions.Last();
+
+        using var response = await httpClient.PutAsync(
+            $"/api/patients/{patient.Id}/conditions/{condition.Id}", null, cancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        // Verifiser at tilstanden ble lagt til
+        var updatedPatient = await httpClient.GetFromJsonAsync<PatientResponse>($"/api/patients/{patient.Id}", cancellationToken);
+        Assert.NotNull(updatedPatient);
+        Assert.Contains(updatedPatient.Conditions, c => c.Id == condition.Id);
+    }
+
+    [Fact]
+    public async Task AddConditionToPatient_ConditionDoesNotExist_ReturnsNotFound()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
+        // Kjent pasient-ID, men ukjent condition-ID
+        var patient = PulsSeedData.Patients.First();
+        var conditionId = "07bfe68f-48f6-4005-aad0-c63327d81968";
+
+        using var response = await httpClient.PutAsync(
+            $"/api/patients/{patient.Id}/conditions/{conditionId}", null, cancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AddConditionToPatient_PatientDoesNotExist_ReturnsNotFound()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
+        // Ukjent pasient-ID, men kjent condition-ID
+        var patientId = "fc83a61d-e245-48e9-a588-55667fa5ced9";
+        var conditionId = PulsSeedData.Conditions.First().Id;
+
+        using var response = await httpClient.PutAsync(
+            $"/api/patients/{patientId}/conditions/{conditionId}", null, cancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+    }
+
+    [Fact]
+    public async Task RemoveConditionFromPatient_PatientHasCondition_ReturnsNoContent()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
+        // Kjent pasient med kjent diagnose
+        var patient = PulsSeedData.Patients.First();
+        var condition = patient.Conditions.First();
+
+        using var response = await httpClient.DeleteAsync(
+            $"/api/patients/{patient.Id}/conditions/{condition.Id}", cancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var updatedPatient = await httpClient.GetFromJsonAsync<PatientResponse>($"/api/patients/{patient.Id}", cancellationToken);
+        Assert.NotNull(updatedPatient);
+        Assert.DoesNotContain(updatedPatient.Conditions, c => c.Id == condition.Id);
+    }
+
+    private static async Task<DistributedApplication> StartAppAsync(CancellationToken cancellationToken)
+    {
+        var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Puls_AppHost>(["Testing=true"], cancellationToken);
+
+        var app = await appHost.BuildAsync(cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
+        await app.StartAsync(cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("api", cancellationToken).WaitAsync(DefaultTimeout, cancellationToken);
+
+        return app;
     }
 }
