@@ -9,6 +9,21 @@ namespace Puls.Api.Controllers
     [ApiController]
     public class PatientsController(IPulsService pulsService) : ControllerBase
     {
+        [HttpPut("{patientId:guid}/conditions")]
+        public async Task<ActionResult<PatientResponse>> UpdateConditions(Guid patientId, UpdatePatientConditionsRequest request)
+        {
+            var response = await pulsService.UpdatePatientConditionsAsync(patientId, request.ConditionIds);
+
+            if (response is null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                return Ok(Response);
+            }
+        }
+
 
         [HttpPost]
         public async Task<ActionResult<PatientResponse>> Create(CreatePatientRequest request)

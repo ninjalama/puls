@@ -11,6 +11,7 @@ public interface IPulsService
     Task<List<ConditionResponse>> GetAllConditionsAsync();
     Task<PatientResponse> CreatePatientAsync(CreatePatientRequest request);
     Task<PatientResponse?> GetPatientByIdAsync(Guid patientId);
+    Task<PatientResponse?> UpdatePatientConditionsAsync(Guid patientId, List<Guid> conditionIds);
     Task<bool> DeletePatientByIdAsync(Guid patientId);
     Task<List<PatientResponse>> GetAllPatientsAsync();
     Task<bool> AddConditionToPatientAsync(Guid patientId, Guid conditionId);
@@ -19,6 +20,36 @@ public interface IPulsService
 
 public class PulsService(PulsDbContext db) : IPulsService
 {
+
+    public async Task<PatientResponse?> UpdatePatientConditionsAsync(Guid patientId, List<Guid> conditionIds)
+    {
+        var patient = await db.Patients
+                        .Include(p => p.Conditions)
+                        .FirstOrDefaultAsync(p => p.Id == patientId);
+
+        if (patient is null)
+        {
+            return null;
+        }
+
+        var conditions = await db.Conditions
+            .Where(c => conditionIds.Contains(c.Id))
+            .ToListAsync();
+
+        patient.Conditions.Clear();
+        patient.Conditions.AddRange(conditions);
+
+        await db.SaveChangesAsync();
+
+        return new PatientResponse(
+            patient.Id,
+            patient.Name,
+            patient.DateOfBirth,
+            patient.GetAge(DateOnly.FromDateTime(DateTime.Now)),
+            patient.Conditions.Select(c => new ConditionResponse(c.Id, c.Name)).ToList()
+        );
+    }
+
     public async Task<List<ConditionResponse>> GetAllConditionsAsync()
     {
         return await db.Conditions.Select(c => new ConditionResponse(c.Id, c.Name)).ToListAsync();
