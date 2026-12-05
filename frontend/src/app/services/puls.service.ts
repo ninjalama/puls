@@ -27,4 +27,8 @@ export class PulsService {
     updatePatientConditions(patientId: string, conditionIds: string[]): Observable<Patient> {
         return this.http.put<Patient>(`/api/patients/${patientId}/conditions`, { conditionIds });
     }
+
+    deletePatient(patientId: string) {
+        return this.http.delete<void>(`/api/patients/${patientId}`);
+    }
 }

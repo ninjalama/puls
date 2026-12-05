@@ -6,6 +6,7 @@ import { AddPatientDialog } from '../../components/add-patient-dialog/add-patien
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { formatDate } from '@angular/common';
+import { Confirmdialog } from '../../components/confirmdialog/confirmdialog';
 
 @Component({
   imports: [MatButtonModule],
@@ -60,6 +61,23 @@ export class Patientlist {
           result.conditions.map((c: Condition) => c.id),
         ).subscribe(updated => this.patients.update(list =>
           list.map(p => p.id === updated.id ? updated : p)));
+      }
+    });
+  }
+
+  protected openDeletePatientDialog(patient: Patient) {
+    const dialogRef = this.dialog.open(Confirmdialog, {
+      data: {
+        title: 'Slett pasient',
+        description: `Er du sikker på at du vil slette pasienten ${patient.name} født ${patient.dateOfBirth}?`
+      },
+      width: '400px',
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (confirmed) {
+        this.pulsService.deletePatient(patient.id).subscribe(() =>
+          this.patients.update(list => list.filter(p => p.id !== patient.id)));
       }
     });
   }

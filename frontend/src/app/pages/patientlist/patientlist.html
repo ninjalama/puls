@@ -16,6 +16,7 @@
             <td>{{ conditionNames(patient) || 'Ingen tilstander' }}</td>
             <td>
                 <button mat-button (click)="openEditConditionDialog(patient)">Endre</button>
+                <button mat-button (click)="openDeletePatientDialog(patient)">Slett</button>
             </td>
         </tr>
     }
