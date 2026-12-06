@@ -1,5 +1,12 @@
 <h1>Pasientoversikt</h1>
-<button mat-flat-button (click)="openAddPatientDialog()">Legg til pasient</button>
+
+<div class="toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Søk etter pasient</mat-label>
+        <input matInput #search placeholder="Søk etter navn eller ID" (input)="patientSearch.set(search.value)">
+    </mat-form-field>
+    <button mat-flat-button (click)="openAddPatientDialog()">Legg til pasient</button>
+</div>
 <table>
     <tr>
         <th>Id</th>
@@ -8,16 +15,16 @@
         <th>Tilstander</th>
         <th></th>
     </tr>
-    @for (patient of patients(); track patient.id) {
-        <tr>
-            <td>{{ patient.id }}</td>
-            <td>{{ patient.name }}</td>
-            <td>{{ patient.age }}</td>
-            <td>{{ conditionNames(patient) || 'Ingen tilstander' }}</td>
-            <td>
-                <button mat-button (click)="openEditConditionDialog(patient)">Endre</button>
-                <button mat-button (click)="openDeletePatientDialog(patient)">Slett</button>
-            </td>
-        </tr>
+    @for (patient of filteredPatients(); track patient.id) {
+    <tr>
+        <td>{{ patient.id }}</td>
+        <td>{{ patient.name }}</td>
+        <td>{{ patient.age }}</td>
+        <td>{{ conditionNames(patient) || 'Ingen tilstander' }}</td>
+        <td>
+            <button mat-button (click)="openEditConditionDialog(patient)">Endre</button>
+            <button mat-button (click)="openDeletePatientDialog(patient)">Slett</button>
+        </td>
+    </tr>
     }
 </table>
