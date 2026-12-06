@@ -9,9 +9,11 @@ import { formatDate } from '@angular/common';
 import { Confirmdialog } from '../../components/confirmdialog/confirmdialog';
 import { MatFormField } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatTableModule } from '@angular/material/table';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
-  imports: [MatButtonModule, MatFormField, MatInputModule],
+  imports: [MatButtonModule, MatFormField, MatInputModule, MatTableModule],
   selector: 'app-patientlist',
   styleUrl: './patientlist.scss',
   templateUrl: './patientlist.html',
@@ -19,6 +21,7 @@ import { MatInputModule } from '@angular/material/input';
 export class Patientlist {
   private readonly pulsService = inject(PulsService);
   private readonly dialog = inject(MatDialog);
+  private readonly notification = inject(NotificationService);
 
   protected readonly patients = signal<Patient[]>([]);
   private readonly conditions = toSignal(this.pulsService.getAllConditions(), { initialValue: [] });
@@ -60,7 +63,13 @@ export class Patientlist {
           result.name,
           formatDate(result.dateOfBirth, 'yyyy-MM-dd', 'en-US'),
           result.conditions.map((c: Condition) => c.id),
-        ).subscribe(created => this.patients.update(list => [...list, created]));
+        ).subscribe({
+          next: created => {
+            this.patients.update(list => [...list, created])
+            this.notification.success(`${created.name} ble lagt til`)
+          },
+          error: () => this.notification.error('Kunne ikke legge til pasienten'),
+        });
       }
     })
   }
@@ -77,8 +86,13 @@ export class Patientlist {
         this.pulsService.updatePatientConditions(
           patient.id,
           result.conditions.map((c: Condition) => c.id),
-        ).subscribe(updated => this.patients.update(list =>
-          list.map(p => p.id === updated.id ? updated : p)));
+        ).subscribe({
+          next: updated => {
+            this.patients.update(list => list.map(p => p.id === updated.id ? updated : p))
+            this.notification.success("Pasienten ble oppdatert")
+          },
+          error: () => this.notification.error('Kunne ikke oppdatere pasienten')
+        })
       }
     });
   }
@@ -94,8 +108,13 @@ export class Patientlist {
 
     dialogRef.afterClosed().subscribe(confirmed => {
       if (confirmed) {
-        this.pulsService.deletePatient(patient.id).subscribe(() =>
-          this.patients.update(list => list.filter(p => p.id !== patient.id)));
+        this.pulsService.deletePatient(patient.id).subscribe({
+          next: () => {
+            this.patients.update(list => list.filter(p => p.id !== patient.id))
+            this.notification.success(`${patient.name} ble slettet`);
+          },
+          error: () => this.notification.error('Kunne ikke slette pasienten'),
+        });
       }
     });
   }
