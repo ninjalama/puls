@@ -12,20 +12,27 @@ public class BffTests
 
 
     [Fact]
-    public async Task GetPatients_ViaBff_ReturnsOkWithPatients()
+    public async Task GetPatients_ViaBffUserIsNotLoggedIn_ReturnsUnauthorized()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("bff");
+        httpClient.DefaultRequestHeaders.Add("X-CSRF", "1");
+        using var response = await httpClient.GetAsync("/api/patients", cancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetFrontPage_ViaBffUserIsNotLoggedIn_ReturnsOk()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
         using var httpClient = app.CreateHttpClient("bff");
 
-        using var response = await httpClient.GetAsync("/api/patients", cancellationToken);
+        using var response = await httpClient.GetAsync("/", cancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        var patients = await response.Content.ReadFromJsonAsync<List<PatientResponse>>(cancellationToken);
-
-        Assert.NotNull(patients);
-        Assert.NotEmpty(patients);
     }
 
     private static async Task<DistributedApplication> StartAppAsync(CancellationToken cancellationToken)

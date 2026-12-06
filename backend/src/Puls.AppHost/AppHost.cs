@@ -5,8 +5,10 @@ var builder = DistributedApplication.CreateBuilder(args);
 var sql = builder
     .AddSqlServer("sql");
 
+var isTesting = builder.Configuration.GetValue<bool>("Testing");
+
 // La testene kjøre med "fersk" DB
-if (!builder.Configuration.GetValue<bool>("Testing"))
+if (!isTesting)
 {
     sql.WithDataVolume().WithLifetime(ContainerLifetime.Persistent);
 }
@@ -23,9 +25,15 @@ var api = builder
     .WaitFor(pulsDb)
     .WaitFor(identity);
 
+if (isTesting)
+{
+    api.WithEnvironment("Testing", "true");
+}
+
 var frontend = builder
     .AddJavaScriptApp("frontend", "../../../frontend", "start")
-    .WithHttpEndpoint(port: 4200, env: "PORT", isProxied: false);
+    .WithHttpEndpoint(port: 4200, env: "PORT", isProxied: false)
+    .WithHttpHealthCheck("/");
 
 var bff = builder
     .AddDotnetProject("bff", "../Puls.Bff")

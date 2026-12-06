@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 using Puls.Api.Services;
+using Puls.Api.Testing;
 using Puls.Data;
 using Puls.Data.Seeding;
 
@@ -16,19 +18,28 @@ builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 builder.Services.AddScoped<IPulsService, PulsService>();
 
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        // Adressen til Identity kommer fra Aspire (WithReference(identity) i AppHost)
-        options.Authority = builder.Configuration["services:identity:https:0"];
+if (builder.Configuration.GetValue<bool>("Testing"))
+{
+    builder.Services
+        .AddAuthentication(TestAuthHandler.SchemeName)
+        .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, null);
+}
+else
+{
+    builder.Services
+        .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            // Adressen til Identity kommer fra Aspire (WithReference(identity) i AppHost)
+            options.Authority = builder.Configuration["services:identity:https:0"];
 
-        // Behold claim-navnene fra Identity som de er ("sub", "scope")
-        options.MapInboundClaims = false;
+            // Behold claim-navnene fra Identity som de er ("sub", "scope")
+            options.MapInboundClaims = false;
 
-        // Vi sjekker scopet "puls.api" i stedet for audience
-        options.TokenValidationParameters.ValidateAudience = false;
-    });
+            // Vi sjekker scopet "puls.api" i stedet for audience
+            options.TokenValidationParameters.ValidateAudience = false;
+        });
+}
 
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder()

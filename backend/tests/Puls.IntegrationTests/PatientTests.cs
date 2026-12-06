@@ -16,7 +16,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         // Hent første kjente pasient fra seed-data
         var expectedPatient = PulsSeedData.Patients.First();
@@ -42,7 +42,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         // Hent første kjente pasient fra seed-data
         var patientId = PulsSeedData.Patients.First().Id;
@@ -64,7 +64,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         var unknownPatientId = "26135b75-919b-47e5-a9e7-1b0e84769ca8";
 
@@ -78,7 +78,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         var today = DateOnly.FromDateTime(DateTime.Now);
         var dateOfBirth = today.AddYears(-30);
@@ -102,7 +102,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         using var response = await httpClient.GetAsync("/api/patients", cancellationToken);
 
@@ -124,7 +124,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         // Velger ut første seed-pasient og forsøker å legge til siste tilstand
         var patient = PulsSeedData.Patients.First();
@@ -147,7 +147,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         // Kjent pasient-ID, men ukjent condition-ID
         var patient = PulsSeedData.Patients.First();
@@ -165,7 +165,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         // Ukjent pasient-ID, men kjent condition-ID
         var patientId = "fc83a61d-e245-48e9-a588-55667fa5ced9";
@@ -184,7 +184,7 @@ public class PatientTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         // Kjent pasient med kjent diagnose
         var patient = PulsSeedData.Patients.First();
@@ -199,6 +199,19 @@ public class PatientTests
         var updatedPatient = await httpClient.GetFromJsonAsync<PatientResponse>($"/api/patients/{patient.Id}", cancellationToken);
         Assert.NotNull(updatedPatient);
         Assert.DoesNotContain(updatedPatient.Conditions, c => c.Id == condition.Id);
+    }
+
+
+    [Fact]
+    public async Task GetAllPatients_UserIsNotAuthenticated_ReturnsUnauthorized()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = await StartAppAsync(cancellationToken);
+        using var httpClient = app.CreateHttpClient("api");
+
+        using var response = await httpClient.GetAsync("/api/patients", cancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     private static async Task<DistributedApplication> StartAppAsync(CancellationToken cancellationToken)

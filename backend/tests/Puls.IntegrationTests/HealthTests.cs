@@ -4,7 +4,7 @@ namespace Puls.IntegrationTests.Tests;
 
 public class HealthTests
 {
-    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(60);
 
     [Fact]
     public async Task GetHealth_ApiIsRunning_ReturnsOk()

@@ -16,7 +16,7 @@ public class ConditionsTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var app = await StartAppAsync(cancellationToken);
-        using var httpClient = app.CreateHttpClient("api");
+        using var httpClient = app.CreateAuthenticatedApiClient();
 
         using var response = await httpClient.GetAsync("/api/conditions", cancellationToken);
 
