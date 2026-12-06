@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 using Puls.Api.Services;
@@ -13,6 +15,27 @@ builder.AddSqlServerDbContext<PulsDbContext>("pulsdb");
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 builder.Services.AddScoped<IPulsService, PulsService>();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // Adressen til Identity kommer fra Aspire (WithReference(identity) i AppHost)
+        options.Authority = builder.Configuration["services:identity:https:0"];
+
+        // Behold claim-navnene fra Identity som de er ("sub", "scope")
+        options.MapInboundClaims = false;
+
+        // Vi sjekker scopet "puls.api" i stedet for audience
+        options.TokenValidationParameters.ValidateAudience = false;
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", "puls.api")
+        .Build()
+    );
 
 var app = builder.Build();
 
