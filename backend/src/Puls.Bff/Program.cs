@@ -1,4 +1,5 @@
 using Duende.Bff;
+using Duende.Bff.Yarp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,7 +44,8 @@ builder.Services
 builder.Services
     .AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
-    .AddServiceDiscoveryDestinationResolver();
+    .AddServiceDiscoveryDestinationResolver()
+    .AddBffExtensions();
 
 var app = builder.Build();
 app.UseDefaultFiles();
@@ -55,7 +57,11 @@ app.UseBff();
 app.UseAuthorization();
 
 app.MapDefaultEndpoints();
-app.MapReverseProxy();
+app.MapReverseProxy(proxyApp =>
+{
+    // Avvis kall uten X-CSRF-headeren på ruter som krever det
+    proxyApp.UseAntiforgeryCheck();
+});
 app.MapFallbackToFile("index.html");
 
 app.Run();
