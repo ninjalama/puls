@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Confirmdialog } from './confirmdialog';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 describe('Confirmdialog', () => {
   let component: Confirmdialog;
@@ -7,6 +8,9 @@ describe('Confirmdialog', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [{
+        provide: MAT_DIALOG_DATA, useValue: { title: 'Tittel', description: 'Beskrivelse' },
+      }],
       imports: [Confirmdialog],
     }).compileComponents();
 

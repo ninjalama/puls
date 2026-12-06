@@ -1,3 +1,11 @@
 <header class="header">
     <img src="logo.svg" alt="Puls" height="40">
+    <div>
+        @if (auth.isLoggedIn()) {
+            <span>{{ auth.userName() }}</span>
+            <button mat-button (click)="auth.logout()">Logg ut</button>
+        } @else {
+            <button mat-button (click)="auth.login()">Logg inn</button>
+        }
+    </div>
 </header>
