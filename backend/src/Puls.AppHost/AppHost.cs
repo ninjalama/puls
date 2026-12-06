@@ -13,15 +13,22 @@ if (!builder.Configuration.GetValue<bool>("Testing"))
 
 var pulsDb = sql.AddDatabase("pulsdb");
 
+var identity = builder
+    .AddDotnetProject("identity", "../Puls.Identity");
+
 var api = builder
     .AddDotnetProject("api", "../Puls.Api")
     .WithReference(pulsDb)
-    .WaitFor(pulsDb);
+    .WithReference(identity)
+    .WaitFor(pulsDb)
+    .WaitFor(identity);
 
 var bff = builder
     .AddDotnetProject("bff", "../Puls.Bff")
     .WithReference(api)
+    .WithReference(identity)
     .WaitFor(api)
+    .WaitFor(identity)
     .WithExternalHttpEndpoints();
 
 builder
