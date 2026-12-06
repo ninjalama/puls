@@ -7,24 +7,42 @@
     </mat-form-field>
     <button mat-flat-button (click)="openAddPatientDialog()">Legg til pasient</button>
 </div>
-<table>
-    <tr>
-        <th>Id</th>
-        <th>Navn</th>
-        <th>Alder</th>
-        <th>Tilstander</th>
-        <th></th>
-    </tr>
-    @for (patient of filteredPatients(); track patient.id) {
-    <tr>
-        <td>{{ patient.id }}</td>
-        <td>{{ patient.name }}</td>
-        <td>{{ patient.age }}</td>
-        <td>{{ conditionNames(patient) || 'Ingen tilstander' }}</td>
-        <td>
+
+<table mat-table [dataSource]="filteredPatients()" class="mat-elevation-z8">
+    <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let patient"> {{ patient.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Navn</th>
+        <td mat-cell *matCellDef="let patient"> {{ patient.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="age">
+        <th mat-header-cell *matHeaderCellDef>Alder</th>
+        <td mat-cell *matCellDef="let patient"> {{ patient.age }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="conditions">
+        <th mat-header-cell *matHeaderCellDef>Tilstander</th>
+        <td mat-cell *matCellDef="let patient"> {{ conditionNames(patient) || 'Ingen tilstander' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let patient">
             <button mat-button (click)="openEditConditionDialog(patient)">Endre</button>
             <button mat-button (click)="openDeletePatientDialog(patient)">Slett</button>
         </td>
+    </ng-container>
+
+    <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            Ingen pasienter funnet
+        </td>
     </tr>
-    }
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let patient; columns: displayedColumns"></tr>
 </table>

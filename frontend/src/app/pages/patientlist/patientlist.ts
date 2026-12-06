@@ -26,6 +26,14 @@ export class Patientlist {
   protected readonly patients = signal<Patient[]>([]);
   private readonly conditions = toSignal(this.pulsService.getAllConditions(), { initialValue: [] });
 
+  protected readonly displayedColumns = [
+    'id',
+    'name',
+    'age',
+    'conditions',
+    'actions'
+  ];
+
   patientSearch = signal('');
 
   filteredPatients = computed(() => {
