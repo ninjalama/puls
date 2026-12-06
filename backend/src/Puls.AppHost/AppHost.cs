@@ -23,18 +23,18 @@ var api = builder
     .WaitFor(pulsDb)
     .WaitFor(identity);
 
+var frontend = builder
+    .AddJavaScriptApp("frontend", "../../../frontend", "start")
+    .WithHttpEndpoint(port: 4200, env: "PORT", isProxied: false);
+
 var bff = builder
     .AddDotnetProject("bff", "../Puls.Bff")
     .WithReference(api)
     .WithReference(identity)
+    .WithReference(frontend)
     .WaitFor(api)
     .WaitFor(identity)
+    .WaitFor(frontend)
     .WithExternalHttpEndpoints();
-
-builder
-    .AddJavaScriptApp("frontend", "../../../frontend", "start")
-    .WithHttpEndpoint(port: 4200, env: "PORT", isProxied: false)
-    .WithReference(bff)
-    .WaitFor(bff);
 
 builder.Build().Run();
